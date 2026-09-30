@@ -1,0 +1,19 @@
+{
+  "name": "lazyraccoon",
+  "owner": {
+    "name": "Harry JongSeok LEE"
+  },
+  "metadata": {
+    "description": "LazyRaccoon 사내 Claude Code 플러그인 마켓플레이스",
+    "version": "0.3.0",
+    "pluginRoot": "."
+  },
+  "plugins": [
+    {
+      "name": "constitution-workflow",
+      "source": "./",
+      "description": "헌법 문서 체계 + PDCA + 멀티 에이전트 오케스트레이션 작업 방법론",
+      "version": "0.3.0"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+#!/usr/bin/env python3
+"""통합 검사 러너 — tools/check-*.py 를 자동탐색해 순서대로 실행한다.
+새 검사 도구를 추가해도 이 파일을 고칠 필요가 없다(자기 자신은 제외).
+
+새 검사 도구를 만들지 판단하는 기준: 이 프로젝트를 만든 constitution-workflow 스킬의
+references/constitution-tree.md §5 참고 — "매칭되면 항상 결함"인 것에만 게이트를 건다.
+"""
+import glob
+import os
+import subprocess
+import sys
+
+
+def main() -> int:
+    here = os.path.dirname(os.path.abspath(__file__))
+    tools = sorted(
+        p for p in glob.glob(os.path.join(here, "check-*.py"))
+        if os.path.basename(p) != os.path.basename(__file__)
+    )
+    names = ", ".join(os.path.basename(t)[len("check-"):-len(".py")] for t in tools)
+    print(f"[통합 검사 러너] {len(tools)}종 자동탐색 ({names})")
+    if not tools:
+        print("검사 도구가 아직 없습니다 — tools/check-*.py 를 추가하세요.")
+        return 0
+
+    failed = []
+    skipped = []
+    for t in tools:
+        rc = subprocess.run([sys.executable, t], cwd=here).returncode
+        if rc == 4:
+            skipped.append(os.path.basename(t))
+        elif rc not in (0,):
+            failed.append(os.path.basename(t))
+
+    if skipped:
+        print(f"⏭️  건너뜀(환경 부족, 실패 아님) {len(skipped)}종: {', '.join(skipped)}")
+    if failed:
+        print(f"❌ 문제 있음 {len(failed)}종: {', '.join(failed)}")
+        return 1
+
+    passed = len(tools) - len(skipped)
+    print(f"✅ 통과 {passed} / 건너뜀 {len(skipped)} / 문제있음 0")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
