@@ -1,5 +1,7 @@
 # constitution-workflow-skill
 
+> **세트 미포함 — 개인·프로젝트별 사용.** RADCNS 플러그인 목록(`radcns-dev`)에는 들어 있지 않다. 받은 폴더를 로컬 마켓플레이스로 추가해 쓴다.
+
 헌법(constitution) 문서 체계 · PDCA 작업 루프 · 멀티 에이전트 오케스트레이션을 프로젝트에 적용하는
 Claude Code 플러그인(스킬). **이 리포가 정본**이다 — 프로젝트나 사용자 스킬 폴더에 복사본을 두지 않는다.
 
@@ -19,14 +21,7 @@ skills/constitution-workflow/
 
 ## 설치 (Claude Code)
 
-RADCNS 플러그인을 세트로 설치하려면 `radcns-dev` 목록을 추가한다. 다른 플러그인(`writing-style-skill`, `deliverable-docs-skill`, `mem-janitor`)도 같은 목록에서 받는다.
-
-```bash
-claude plugin marketplace add radcns-dev/marketplace               # 이미 추가돼 있으면 생략
-claude plugin install constitution-workflow-skill@radcns-dev
-```
-
-이 저장소만 받아 고치면서 시험할 때는 받은 폴더를 로컬 마켓플레이스(이름은 플러그인과 같은 `constitution-workflow-skill`)로 추가한다.
+받은 폴더를 로컬 마켓플레이스(이름은 플러그인과 같은 `constitution-workflow-skill`)로 추가한다.
 
 ```bash
 claude plugin marketplace add /path/to/constitution-workflow-skill
