@@ -19,8 +19,17 @@ skills/constitution-workflow/
 
 ## 설치 (Claude Code)
 
+RADCNS 플러그인을 세트로 설치하려면 `radcns-dev` 목록을 추가한다. 다른 플러그인(`writing-style`, `deliverable-docs`, `mem-janitor`)도 같은 목록에서 받는다.
+
 ```bash
-claude plugin marketplace add /Volumes/HDD/DATA/Projects/00.LazyRaccoon/constitution-workflow
+claude plugin marketplace add radcns-dev/marketplace               # 이미 추가돼 있으면 생략
+claude plugin install constitution-workflow@radcns-dev
+```
+
+이 저장소만 받아 고치면서 시험할 때는 받은 폴더를 로컬 마켓플레이스(`lazyraccoon`)로 추가한다.
+
+```bash
+claude plugin marketplace add /path/to/constitution-workflow
 claude plugin install constitution-workflow@lazyraccoon            # 사용자 범위
 # 프로필이 여러 개면 CLAUDE_CONFIG_DIR 별로 한 번씩
 ```
