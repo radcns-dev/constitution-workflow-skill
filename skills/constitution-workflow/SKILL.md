@@ -1,6 +1,6 @@
 ---
 name: constitution-workflow
-description: 헌법(constitution) 기반 문서 체계·PDCA 워크플로·멀티 에이전트(orchestrator) 오케스트레이션 작업 방식. 새 프로젝트를 이 방식으로 부트스트랩할 때, 기존 프로젝트를 이 방식으로 온보딩할 때, 또는 기능 하나를 "구현→리뷰 루프→QA→문서" 순서로 진행할 때 사용. 트리거: 헌법, constitution, PDCA, 멀티에이전트, multi-agent, orchestrator, 오케스트레이터, 프로젝트 부트스트랩, bootstrap project, 디렉토리 구조, directory structure, business-rules, active-task
+description: 헌법(constitution) 기반 문서 체계·PDCA 워크플로·멀티 에이전트(orchestrator) 오케스트레이션 작업 방식을 설계하고 문서 틀을 세운다(설계 시작 — 분배·보고 스크립트나 훅은 설치하지 않는다. 그건 apply-harness). 새 프로젝트를 이 방식으로 부트스트랩할 때, 기존 프로젝트를 이 방식으로 온보딩할 때, 또는 기능 하나를 "구현→리뷰 루프→QA→문서" 순서로 진행할 때 사용. 트리거: 헌법, constitution, PDCA, 멀티에이전트, multi-agent, orchestrator, 오케스트레이터, 프로젝트 부트스트랩, bootstrap project, 디렉토리 구조, directory structure, business-rules, active-task
 ---
 
 # Constitution Workflow
@@ -28,6 +28,10 @@ Python+Vue, Flutter 등 어떤 스택이든 문서·프로세스 layer 는 동�
    `리뷰 정책 블랙리스트` · `루프 변경` · `문서 위치` · `검사 도구`
 4. 프로젝트 설정에 **없는 항목은 이 스킬의 기본값**을 그대로 쓴다.
 5. 프로젝트 설정이 없으면 기본값만으로 동작하고, 온보딩 시 `templates/project-constitution.md`로 만들 것을 제안한다.
+
+## 하네스 규칙 (항상 적용)
+
+멀티 에이전트로 일하는 프로젝트라면 설계 단계부터 `references/harness-rules.md` 의 원칙 10줄과 규칙 39개를 따른다. 장치(스크립트·훅)를 깔았든 안 깔았든 규칙은 같다. 장치를 까는 일은 이 스킬의 범위가 아니다 — 사용자가 하네스 반영을 요청할 때 `apply-harness` 스킬이 한다.
 
 ## 언제 쓰나
 
@@ -70,6 +74,10 @@ DB(스키마) → API → FE 구현
 사용자 명시 지시가 있을 때만 커밋
 ```
 
+## 설계가 끝났을 때
+
+헌법·CLAUDE.md·현재 작업 문서 틀이 세워지면 마무리하면서 **한 번만** 이렇게 안내하고 멈춘다: 영역이 둘 이상이거나 며칠짜리 작업이면 하네스 반영(분배·보고 스크립트, 보고 강제 훅, 에이전트·서비스 설정, 복원 스크립트)을 요청할 수 있다. 사용자가 요청하기 전에는 스스로 설치하지 않고, 같은 안내를 반복하지 않는다. 요청하면 `apply-harness` 스킬(`/radcns-constitution-workflow:harness`)이 맡는다.
+
 ## 철칙 (한 줄씩 — 상세는 `references/iron-rules.md`)
 
 🔒 = 잠금(완화 불가) · ⚙️ = 기본값(프로젝트 설정으로 변경·제외 가능)
@@ -90,6 +98,7 @@ DB(스키마) → API → FE 구현
 
 - **`references/constitution-tree.md`** — 헌법 문서 계층(T1/T2/T3), 값 출처(⑴⑵⑶) 표기,
   "✅ 결정됨"/"⚠️ 정정" 스탬프 규칙, 정본 1곳 원칙, 승격 경로.
+- **`references/harness-rules.md`** — 하네스 규칙(항상 적용): 원칙 10줄 + 규칙 39개(통신·분배, 보고, 리뷰, QA, 커밋·배포, 문서·기록, 기억·정의, 점검·복구, 검사 도구, 권한·안전). 다른 참고 문서가 이 번호를 인용한다.
 - **`references/orchestration.md`** — 운영 모드 A/B, 오케스트레이터·워커 역할 분리, dispatch/report 규칙,
   역할 분담(DB/API/FE/QA/문서/리뷰/디자인/인프라), 실전에서 반복된 함정들.
 - **`references/review-qa.md`** — P0~P3 판정, 리뷰 루프(최대 R5), QA 운영 규칙, 자리 비움

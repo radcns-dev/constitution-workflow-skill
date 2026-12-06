@@ -1,0 +1,51 @@
+# harness.config — 하네스 설정(셸 형식 KEY=값). 프로젝트 값은 전부 여기와 agents.config·services.config 에 둔다(규칙 30).
+# 이 파일은 프로젝트 소유다. install-harness.sh 는 없을 때만 이 예시에서 만들고, 있으면 건드리지 않는다.
+
+# ── 1. 수신자 ───────────────────────────────────────────────
+ORCH_TAB="orchestrator-agent"      # 오케스트레이터 세션의 식별 이름(규칙 31). 고정한다.
+ORCH_ALIAS="orchestrator"          # agents.config 에서 오케스트레이터 줄의 별칭
+
+# ── 세션 백엔드(터미널 도구) ────────────────────────────────
+BACKEND="auto"                     # auto | cmux | tmux | herdr | files
+                                   #   auto: herdr 패널 안 → cmux → tmux 순으로 감지. 감지 실패·지정한 도구를 못 쓰면 files(규칙·로그 모드)로 남고 이유를 알린다.
+# HARNESS_TMUX_SESSION=harness     # tmux 를 안(TMUX)이 아니라 바깥에서 쓸 때 작업 공간으로 볼 세션 이름(환경변수)
+
+# ── 5. 기동 바이너리·보조 서버 구성 ─────────────────────────
+CLAUDE_BIN="claude"                # 계정 래퍼를 쓰면 그 이름
+CLAUDE_EXTRA_ARGS=""               # 모든 워커에 붙일 인자. 예: --dangerously-skip-permissions (쓸지는 사용자가 정한다)
+ENV_FILE=".env"                    # 있으면 워커·서비스 기동 전에 읽는다(프로젝트 루트 기준)
+
+# ── 7. 지시 파일 전환 길이 ──────────────────────────────────
+LONG_MSG_LIMIT=2000                # 분배 문구(푸터 포함)가 이 길이를 넘으면 파일로 전달
+REPORT_LIMIT=2400                  # 보고가 이 길이를 넘으면 앞부분 + 파일 포인터
+
+# ── 8. 대기 시간 ────────────────────────────────────────────
+LOCK_WAIT_SEC=900                  # 송신 락 대기
+INBOX_WAIT_SEC=120                 # 수신 입력창이 빌 때까지 대기
+SUBMIT_RETRIES=6                   # 제출(Enter) 재시도 횟수
+
+# ── 9. 로그 회전 ────────────────────────────────────────────
+LOG_ROTATE_MB=20                   # 보고 로그 상한
+
+# ── 10. 비밀 경로 deny 목록(공백 구분 읽기 금지 패턴, settings.json 의 permissions.deny 로 들어간다) ──
+DENY_PATHS=".env .env.* **/*.pem **/id_rsa*"
+
+# ── 11·12. 사용자 전담 영역과 배포 예외(규칙 21) ─────────────
+USER_ONLY_AREAS="서버 배포, 운영 설정"   # 에이전트가 착수하지 않을 것
+DEPLOY_EXCEPTION=""                # 예외를 두려면 범위·환경·조건을 글로 못 박는다. 비면 예외 없음
+
+# ── 13. 시험 자료 표식(규칙 18) ─────────────────────────────
+TEST_MARK_PREFIX="zztest_"         # QA 시험 자료 식별 접두어
+TEST_MARK_EMAIL_DOMAIN="example.test"
+
+# ── 14. 리뷰 정책 목록(이미 결정된 정책, 재지적 금지 — 규칙 13) ──
+REVIEW_POLICY_FILE="docs/review-policies.md"
+
+# ── 15. 검사 대상 경로·기준선(규칙 34·35) ───────────────────
+CHECK_PATHS="tools"                # 통합 검사 러너가 check-*.py 를 찾을 폴더
+CHECK_BASELINE=""                  # 기존 위반을 동결한 기준선 파일(없으면 비움)
+
+# ── 16. 문서 위치 ───────────────────────────────────────────
+DOC_STATE="docs/task/active-task.md"
+DOC_LOG="docs/log.md"
+DOC_LESSONS="docs/_lessons"

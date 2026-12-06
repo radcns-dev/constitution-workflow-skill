@@ -1,17 +1,18 @@
 {
-  "name": "constitution-workflow-skill",
-  "version": "0.4.0",
-  "description": "헌법(constitution) 문서 체계 + PDCA 작업 루프 + 멀티 에이전트 오케스트레이션을 프로젝트에 적용하는 범용 작업 방법론 스킬",
+  "name": "radcns-constitution-workflow",
+  "description": "헌법 문서 체계 + PDCA 작업 루프 + 멀티 에이전트 하네스(분배·보고 스크립트, 보고 강제·수신 주입 훅, 복원 스크립트)를 프로젝트에 적용한다 (스킬 2개: constitution-workflow, apply-harness)",
+  "version": "0.5.0",
   "author": {
     "name": "RADCNS"
   },
-  "license": "UNLICENSED",
   "keywords": [
     "constitution",
     "pdca",
     "multi-agent",
     "orchestrator",
+    "harness",
     "docs",
     "workflow"
-  ]
+  ],
+  "license": "MIT"
 }

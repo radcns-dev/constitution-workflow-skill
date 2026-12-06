@@ -246,8 +246,9 @@ fi
 # ── 오케스트레이션 인프라는 만들지 않는다 ──────────────────────
 echo
 echo "ℹ️  멀티 에이전트 운영 방식은 .claude/constitution.md 의 '에이전트 운영 방식'에서 고른다."
-echo "    모드 A(상주 워커 세션 + dispatch/report 스크립트)의 인프라는 직접 구성,"
 echo "    모드 B(Claude Code 서브에이전트)는 --with-agents 로 .claude/agents/ 골격을 만든다."
+echo "    모드 A(상주 워커 세션)의 분배·보고 장치는 이 스크립트가 만들지 않는다 — 설계가 끝난 뒤"
+echo "    영역이 둘 이상이거나 며칠짜리 작업이면 하네스 반영(apply-harness 스킬, /radcns-constitution-workflow:harness)을 요청할 수 있다."
 echo "    참고: $SKILL_DIR/references/orchestration.md"
 echo
 

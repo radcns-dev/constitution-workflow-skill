@@ -1,0 +1,14 @@
+# agents.config — 에이전트 목록(규칙 30의 정본). 한 줄 = 한 에이전트.
+# 형식: 별칭|세션이름|정의파일|모델|추론강도|모드|추가인자
+#   별칭      dispatch.sh 에 쓰는 짧은 이름
+#   세션이름  터미널 탭 이름 = 분배·보고의 식별자(고정, 규칙 31)
+#   정의파일  .claude/agents/<이름>.md 의 이름(없으면 '-')
+#   모델      claude --model 값(비우면 기본)   추론강도  low|medium|high(비우면 기본)
+#   모드      claude(restore 가 claude 를 기동) | tab-only(탭만 만들고 사용자가 직접 띄움 — 외부 CLI 세션)
+#   추가인자  이 에이전트에만 붙일 claude 인자(예: --mcp-config ... --strict-mcp-config)
+# 쓰지 않는 에이전트는 주석 처리한다 — restore 와 dispatch 가 그 줄을 무시한다.
+# 역할은 통합해서 운영하고 대상은 지시마다 명시한다(규칙 27). 서비스가 여럿이어도 api/fe 를 쪼개지 않는다.
+
+orchestrator|orchestrator-agent|orchestrator-agent||high|claude|
+# worker|worker-agent|worker-agent|sonnet|medium|claude|
+# review|review-agent|-|||tab-only|

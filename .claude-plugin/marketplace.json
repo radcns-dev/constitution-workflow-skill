@@ -1,19 +1,21 @@
 {
-  "name": "constitution-workflow-skill",
+  "name": "radcns-constitution-workflow",
   "owner": {
     "name": "RADCNS"
   },
   "metadata": {
-    "description": "constitution-workflow-skill 를 로컬 폴더에서 바로 설치해 시험하기 위한 목록(RADCNS)",
-    "version": "0.4.0",
-    "pluginRoot": "."
+    "description": "radcns-constitution-workflow 를 로컬 폴더에서 바로 설치해 시험하기 위한 목록(RADCNS)",
+    "version": "0.5.0"
   },
   "plugins": [
     {
-      "name": "constitution-workflow-skill",
+      "name": "radcns-constitution-workflow",
       "source": "./",
-      "description": "헌법 문서 체계 + PDCA + 멀티 에이전트 오케스트레이션 작업 방법론",
-      "version": "0.4.0"
+      "description": "헌법 문서 체계 + PDCA + 멀티 에이전트 하네스 (스킬 2개, 명령 3개)",
+      "version": "0.5.0",
+      "author": {
+        "name": "RADCNS"
+      }
     }
   ]
 }

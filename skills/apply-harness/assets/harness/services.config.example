@@ -1,0 +1,8 @@
+# services.config — 서비스 목록(dispatch.sh start|stop|health, restore.sh 가 읽는다). 한 줄 = 한 서비스.
+# 형식: 이름|종류|경로|포트|시작명령|헬스URL(선택)
+#   종류는 표시용(spring-boot, vue, python …). 경로는 프로젝트 루트 기준. 시작명령은 그 경로에서 실행한다.
+#   기동은 백그라운드(nohup)이고 로그는 .harness/logs/<이름>.log. 재기동 뒤에는 health 로 새 코드가 도는지 본다(규칙 33).
+# 쓰지 않는 서비스는 주석 처리한다.
+
+# api|spring-boot|apps/api|8080|./gradlew bootRun|http://127.0.0.1:8080/actuator/health
+# web|vue|apps/web|5173|npm run dev|

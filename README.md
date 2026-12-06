@@ -1,51 +1,132 @@
-# constitution-workflow-skill
+# radcns-constitution-workflow — 헌법 문서 체계와 멀티 에이전트 하네스
 
-> **세트 미포함 — 개인·프로젝트별 사용.** RADCNS 플러그인 목록(`radcns-dev`)에는 들어 있지 않다. 받은 폴더를 로컬 마켓플레이스로 추가해 쓴다.
+헌법(constitution) 문서 체계 · PDCA 작업 루프 · 멀티 에이전트 오케스트레이션을 프로젝트에 적용하는 Claude Code 플러그인이다. 스킬이 둘이다.
 
-헌법(constitution) 문서 체계 · PDCA 작업 루프 · 멀티 에이전트 오케스트레이션을 프로젝트에 적용하는
-Claude Code 플러그인(스킬). **이 리포가 정본**이다 — 프로젝트나 사용자 스킬 폴더에 복사본을 두지 않는다.
+| 스킬 | 하는 일 | 부르는 법 |
+|---|---|---|
+| `constitution-workflow` | **설계 시작.** 문서 폴더, CLAUDE.md, 헌법, 현재 작업 문서 틀을 세운다. 끝나면 하네스 반영을 한 번만 권하고 멈춘다. 멀티 에이전트 규칙(`harness-rules.md`, 원칙 10줄 + 규칙 39개)은 설계 단계부터 항상 적용된다. | 자동(설계·부트스트랩 요청) 또는 `/radcns-constitution-workflow:init` |
+| `apply-harness` | **하네스 반영.** 규칙을 지키게 하는 장치(분배·보고 스크립트, 보고 강제·수신 주입 훅, 에이전트·서비스 설정, 복원 스크립트)를 프로젝트에 설치한다. 사용자가 요청할 때만 동작하고, 설치 전에 에이전트 목록 초안과 깔 파일 목록을 보여 주고 확인을 받는다. | "하네스 반영", "하네스 적용", "멀티 에이전트로 진행", "워커 띄워", "apply harness" 또는 `/radcns-constitution-workflow:harness` |
+
+슬래시 명령은 셋이다.
+
+| 명령 | 하는 일 |
+|---|---|
+| `/radcns-constitution-workflow:init` | 설계 시작(constitution-workflow 스킬) |
+| `/radcns-constitution-workflow:harness` | 하네스 반영(apply-harness 스킬). `--update` 를 붙이면 설치된 장치를 새 버전으로 바꾼다(백업 후) |
+| `/radcns-constitution-workflow:status` | 상태 확인(읽기 전용): 설치 여부, 백엔드, 에이전트 목록과 생존, 훅 등록, 마지막 보고 |
+
+> 플러그인을 설치해도 하네스 장치는 자동으로 깔리지 않는다. 사용자가 하네스 반영을 요청할 때만, 목록을 확인받은 뒤에 깔린다.
+
+사용 흐름: claude 실행 → 플러그인 설치 → 설계(`init`) → 하네스 반영(`harness`) → 워커 기동.
+
+## 설치
+
+RADCNS 플러그인 목록 `radcns-dev` 에서 받는다. 공개 저장소라 로그인 없이 설치된다.
+
+```
+/plugin marketplace add radcns-dev/marketplace
+/plugin install radcns-constitution-workflow@radcns-dev
+```
+
+묶음 `radcns-all` 로 설치해도 같이 들어온다. 설치나 업데이트 뒤에는 Claude Code 를 새로 시작해야 반영된다.
+
+push 안 한 변경을 써 보려면 받은 폴더를 목록으로 추가한다. 이 저장소의 목록 이름은 플러그인 이름과 같은 `radcns-constitution-workflow` 라 `radcns-dev` 와 겹치지 않는다(같은 플러그인을 두 목록에서 함께 설치하지는 않는다).
+
+```
+/plugin marketplace add /path/to/constitution-workflow-skill
+/plugin install radcns-constitution-workflow@radcns-constitution-workflow
+```
+
+### 이름이 바뀌었다 (0.5.0)
+
+플러그인 이름이 `constitution-workflow-skill` 에서 `radcns-constitution-workflow` 로 바뀌었다(RADCNS 플러그인은 `radcns-<이름>`). 저장소 이름과 스킬 폴더 이름은 그대로다. 부르는 이름은 `constitution-workflow-skill:constitution-workflow` 에서 `radcns-constitution-workflow:constitution-workflow` 로 바뀐다. 예전 이름으로 깔아 둔 것(로컬 폴더 목록 `constitution-workflow-skill` 포함)은 지우고 새 이름으로 설치한다.
+
+```
+/plugin uninstall constitution-workflow-skill@constitution-workflow-skill
+/plugin marketplace remove constitution-workflow-skill
+```
+
+## 하네스 반영 — 무엇이 깔리나
+
+`apply-harness` 가 프로젝트에 설치하는 것(`scripts/install-harness.sh`):
+
+```
+<프로젝트>/
+├── .harness/
+│   ├── dispatch.sh            분배(오케스트레이터만): 별칭 → 세션, 보고 규칙 푸터, 긴 지시는 파일로, status·check·policy, 서비스 start·stop·health
+│   ├── report.sh              보고(워커): 로그 먼저 기록, 송신 락, 수신 입력창 확인, 제출 확인
+│   ├── restore.sh             설정을 읽어 세션·서비스를 멱등 기동, --preflight 선검증
+│   ├── lib/                   세션 어댑터(공통부 + cmux·tmux·herdr·files 백엔드)
+│   ├── harness.config         프로젝트 설정(셸 형식) — 없을 때만 예시에서 만든다
+│   ├── agents.config          에이전트 목록: 별칭|세션이름|정의|모델|강도|모드|추가인자
+│   ├── services.config        서비스 목록: 이름|종류|경로|포트|시작명령|헬스URL
+│   ├── agents/                공통 통신 블록 + 에이전트 정의 템플릿
+│   ├── RULES.md               규칙 39개 사본(정본은 플러그인)
+│   ├── tasks/ reports/ logs/  긴 지시 파일, 보고 로그(inbox.log), 서비스 로그
+│   └── progress.md            진행판 틀
+├── .claude/hooks/             enforce-report.sh(턴 종료 시 보고 강제), orchestrator-inbox.sh(안 읽은 보고 주입)
+├── .claude/settings.json      훅 3줄과 비밀 경로 deny 를 병합(기존 설정 보존, 바꾸기 전 백업)
+├── .claude/agents/*.md        agents.config 의 정의 파일(없는 것만 템플릿에서)
+└── tools/check-all.py         통합 검사 러너 골격(없을 때만)
+```
+
+- 이미 있는 장치 파일은 덮어쓰지 않고 차이만 알린다. `--update` 면 백업(`.bak-날짜`) 후 교체한다. 설정 3개·진행판·에이전트 정의는 프로젝트 소유라 `--update` 로도 건드리지 않는다.
+- `--dry-run` 은 아무것도 만들지 않고 깔 목록과 settings.json 에 생길 변화만 보여 준다.
+- 장치 14종과 설정 16항목의 대응은 `skills/apply-harness/references/devices.md`.
+
+## 터미널 도구(백엔드)와 지원 목록
+
+세션 목록, 이름으로 찾기, 붙여넣기, 키 전송, 화면 읽기, 세션 만들기·이름 붙이기·닫기, 작업 공간 식별은 **세션 어댑터 한 곳**(`.harness/lib/session-*.sh`)에 모았다. 분배·보고·복원·훅은 어댑터 함수만 부르고 터미널 도구 명령을 직접 부르지 않는다. 입력창 판정과 제출 확인은 공통부에 한 번만 있다.
+
+`harness.config` 의 `BACKEND` 가 우선이고, `auto` 면 herdr 패널 안(`HERDR_ENV=1`) → cmux → tmux 순으로 지금 안에서 돌고 있는 도구를 감지한다. 시험할 때는 `BACKEND` 를 명시한다(`auto` 는 지금 사용 중인 터미널 도구의 실제 작업 공간을 잡는다). 감지에 실패하거나 지정한 도구를 못 쓰면 **files 모드**로 남고(분배·보고는 `.harness/.sessions/` 의 파일, 세션은 직접 띄움) 이유를 출력한다. 조용히 다른 도구로 바꾸지 않는다.
+
+| OS | cmux | tmux | herdr |
+|---|---|---|---|
+| macOS | 구현했으나 미시험 | **시험함** | **시험함** |
+| Linux | 미지원(cmux 는 macOS 에서 쓰는 도구로 취급, 확인 안 함) | 구현했으나 미시험 | 구현했으나 미시험 |
+| Windows | 미지원 | 구현했으나 미시험(WSL 안에서, **Windows 미시험**) | 구현했으나 미시험(**Windows 미시험**) |
+
+필요한 버전과 설치 한 줄:
+
+| 도구 | 시험한 버전 | 설치 |
+|---|---|---|
+| cmux | 실제 cmux 로는 못 돌림. 이 하네스의 원형(다른 프로젝트에서 실제로 쓰던 제출·판정 로직)을 옮겼고, 이 플러그인판은 모의 cmux 로 분배·보고·가드까지만 확인 | cmux 앱(macOS) |
+| tmux | 3.8 (macOS, Homebrew) | `brew install tmux` / `apt install tmux` |
+| herdr | 0.9.5 (macOS, Homebrew) | `brew install herdr` · `curl -fsSL https://herdr.dev/install.sh \| sh` · Windows `powershell -ExecutionPolicy Bypass -c "irm https://herdr.dev/install.ps1 \| iex"` ([Windows 문서](https://herdr.dev/docs/windows-beta/)) |
+
+**"시험함"의 범위.** macOS 에서 tmux 3.8 / herdr 0.9.5 로 별도 세션을 만들어 `restore.sh --preflight` → 세션 생성 → `dispatch.sh` 분배 → 워커 `report.sh` 보고 → 오케스트레이터 입력창 전달·`inbox.log` 기록 → 수신 주입 훅 → 보고 강제 훅(1차 block, 2차 자동 보고, 오케스트레이터 통과) → 발신자 가드·작업 공간 격리 거부 → 긴 지시 파일 전달 → 멱등 재설치를 확인했다. 단 워커 쪽은 실제 Claude Code 가 아니라 `❯` 입력줄을 그리는 가짜 TUI 로 시험했다. 실제 Claude Code TUI 와의 조합, herdr 가 인식한 에이전트 상태(`agent_status`)를 쓰는 경로, herdr 의 `agent prompt` 같은 에이전트 전용 명령은 시험하지 못했다.
+
+**herdr 백엔드가 쓰는 명령**(공식 저장소 v0.9.5 의 소스·`skills/herdr/SKILL.md` 에서 확인한 것만): `herdr pane list|get|send-text|send-keys|read|run|rename|close`, `herdr tab create`. 세션 이름은 패널 라벨이고, 제어는 herdr 패널 안(`HERDR_ENV=1`)에서만 한다. 인식된 에이전트 상태(`working`·`blocked`·`idle`·`done`)가 있으면 작업 중 판정에 쓰고, `unknown` 이면 화면 모양으로 판정한다. 확인하지 못해 구현하지 않은 것: `herdr agent prompt`·`agent wait` 로 전달·대기를 대신하는 경로(우리 제출 확인과 겹치지만 실제 에이전트 세션이 필요해 시험할 수 없었다).
+
+**tmux 백엔드.** 세션 = 창(window)의 활성 패널, 작업 공간 = tmux 세션 이름, `send-keys -l`·`capture-pane`·`new-window -n`·`kill-pane` 을 쓴다. tmux 바깥에서 쓰려면 환경변수 `HARNESS_TMUX_SESSION`(기본 `harness`)의 세션이 이미 있어야 한다. 오케스트레이터 창은 사용자가 만든 것이므로 `rename-window orchestrator-agent` 로 이름을 맞춘다.
+
+### Windows
+
+스크립트가 bash 이므로 **WSL(권장) 또는 Git Bash** 안에서 돌린다. 어느 쪽이 되는지는 시험하지 못했다(**Windows 미시험**).
+
+- tmux 는 Windows 에서 WSL 안에서만 현실적이다. WSL 안에서 Claude Code 와 하네스를 같이 돌린다.
+- herdr 는 Windows 네이티브(ConPTY)를 공식 지원한다. 다만 이 하네스의 bash 스크립트가 도는 환경(Git Bash 등)에서 herdr 패널의 환경변수(`HERDR_ENV` 등)와 `herdr` 실행 파일이 보이는지는 확인하지 못했다.
+- 줄바꿈: `.gitattributes` 로 `*.sh`·`*.py` 를 LF 로 고정했다. CRLF 로 받은 스크립트는 `bash: $'\r': command not found` 로 죽는다.
+- 잠금은 `flock` 이 아니라 `mkdir` 락이라 `flock` 이 없어도 된다. `stat` 은 BSD·GNU 둘 다 처리하고, `python3` 가 없고 `python` 만 있으면 대신 쓴다. `perl` 은 필요하다(Git Bash 에는 있다).
+
+## 필요한 것
+
+`bash`, `python3`(3.8 이상), `perl`. 에이전트 세션 기동에는 `claude`. 터미널 도구(cmux·tmux·herdr)는 없어도 규칙·로그 모드로 쓸 수 있다. `install-harness.sh` 가 끝에 점검해 알려 준다.
 
 ## 구조
 
 ```
-.claude-plugin/
-  plugin.json          플러그인 메타데이터
-  marketplace.json     로컬 마켓플레이스(constitution-workflow-skill) — 이 리포 하나로 설치 가능
-skills/constitution-workflow/
-  SKILL.md             진입점
-  references/          규칙 본문 (문서 계층·오케스트레이션·리뷰/QA·철칙·위키)
-  templates/           골격 문서 (project-constitution.md = 프로젝트 설정 골격)
-  scripts/             scaffold.sh(기본 최소 / --full / --with-agents), check-all.py 골격
-  examples/            선택 자료 (사용자 선호 관찰 기록, 원 사례 요약)
+.claude-plugin/        plugin.json, marketplace.json(로컬 시험용 목록)
+commands/              init.md, harness.md, status.md
+skills/
+  constitution-workflow/   SKILL.md · references/(harness-rules.md 포함) · templates/ · scripts/scaffold.sh · examples/
+  apply-harness/           SKILL.md · references/(devices.md, roster.md) · scripts/ · assets/(harness/, hooks/)
 ```
-
-## 설치 (Claude Code)
-
-받은 폴더를 로컬 마켓플레이스(이름은 플러그인과 같은 `constitution-workflow-skill`)로 추가한다.
-
-```bash
-claude plugin marketplace add /path/to/constitution-workflow-skill
-claude plugin install constitution-workflow-skill@constitution-workflow-skill            # 사용자 범위
-# 프로필이 여러 개면 CLAUDE_CONFIG_DIR 별로 한 번씩
-```
-
-수정 후 반영: 버전(`plugin.json`, `marketplace.json`)을 올리고 `claude plugin update constitution-workflow-skill@constitution-workflow-skill`.
-
-이름이 바뀌었다(0.4.0): 플러그인 이름이 `constitution-workflow` 에서 `constitution-workflow-skill` 로, 로컬 마켓플레이스 이름이 `lazyraccoon` 에서 `constitution-workflow-skill` 로 바뀌었다. 스킬 폴더 이름(`skills/constitution-workflow`)은 그대로라서 스킬의 전체 이름은 `constitution-workflow:constitution-workflow` 에서 `constitution-workflow-skill:constitution-workflow` 로 바뀐다. 예전 이름으로 설치해 둔 곳은 `claude plugin uninstall constitution-workflow@lazyraccoon` 과 `claude plugin marketplace remove lazyraccoon` 으로 지우고 새 이름으로 설치한다.
 
 ## 프로젝트별 확장 (상속)
 
-프로젝트 루트의 `.claude/constitution.md`에 **차이만** 적으면 스킬이 먼저 읽고 기본값 위에 덮어쓴다(SKILL.md §0).
-🔒 잠금 항목(커밋·배포·추측 금지·삭제 승인·정본 1곳)은 완화할 수 없다. 골격: `templates/project-constitution.md`.
+프로젝트 루트의 `.claude/constitution.md` 에 **차이만** 적으면 스킬이 먼저 읽고 기본값 위에 덮어쓴다(`constitution-workflow` SKILL.md §0). 🔒 잠금 항목(커밋·배포·추측 금지·삭제 승인·정본 1곳)은 완화할 수 없다. 골격은 `templates/project-constitution.md`.
 
-## 이력
+## 라이선스
 
-- 0.4.0 (2026-12-01): 플러그인 이름을 `constitution-workflow-skill` 로, 로컬 마켓플레이스 이름을 `constitution-workflow-skill` 로 바꿈(스킬만 든 플러그인은 이름 끝에 `-skill`). 작성자 표기를 RADCNS 로. 스킬 내용 변경 없음.
-- 0.3.0 (2026-09-30): 범용화 — ims 원본(32646c5c) 대비 변경점:
-  - `iron-rules.md`: 🔒/⚙️ 표시, §4 soft delete 적용 범위를 프로젝트 설정으로, §6 1인 프로젝트 대안, §7 "정적 클라우드 자격증명" → "비밀값·자격증명 관리"로 일반화(role-assume 은 권장), §9 미커밋 파일 삭제 포함, §10 인프라 먼저 묻기·§11 지시 범위에서 멈춤(⚙️) 추가
-  - `orchestration.md`: 운영 모드 A(상주 워커 세션 + dispatch/report)·B(Claude Code 서브에이전트) 도입. "서브에이전트 직접 spawn 금지"는 모드 A 규칙으로 한정, 모드 B 대응 규칙 추가
-  - `scaffold.sh`: 기본 최소 구성(빈 헌법 골격 생성 안 함), `--full` 로 이전 골격, 스택명 자유, `.claude/constitution.md` 항상 생성, `docs/aws`·`docs/template` 생성 중단
-  - `user-preferences.md`·`reference-case.md` → `examples/`(선택 자료)
-  - SKILL.md·directory-layout·templates(CLAUDE.md, project-constitution.md) 갱신. 나머지 references 본문(리뷰/QA·위키·헌법 계층)은 원문 유지
-- 0.2.0 (2026-09-30): 프로젝트 설정 상속 구조 추가 — `.claude/constitution.md` 우선 적용, 🔒 잠금/⚙️ 기본값 구분, 프로젝트 설정 템플릿
-- 0.1.0 (2026-09-30): `00.IDEATAGS/ims-project/docs/template/skill/constitution-workflow`(커밋 32646c5c)에서 내용 변경 없이 이관. 범용화 작업 전.
+MIT. `LICENSE` 참고. 이력은 `CHANGELOG.md`.
