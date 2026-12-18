@@ -2,7 +2,8 @@
 """merge-settings.py — 프로젝트 .claude/settings.json 에 하네스 훅과 비밀 경로 deny 를 병합한다.
 
 기존 설정은 그대로 보존한다(키·다른 훅·기존 deny 는 건드리지 않는다). 이미 등록돼 있으면 아무것도 바꾸지 않는다(멱등).
-등록하는 것: Stop 훅 2개(enforce-report.sh, orchestrator-inbox.sh Stop), UserPromptSubmit 훅 1개(orchestrator-inbox.sh).
+등록하는 것: Stop 훅 2개(enforce-report.sh, orchestrator-inbox.sh Stop), UserPromptSubmit 훅 1개(orchestrator-inbox.sh),
+  PreToolUse(Bash) 훅 1개(secret-guard.py — DENY_BASH=1 이고 DENY_PATHS 가 있을 때만 실제로 막는다).
 deny: --deny 의 경로마다 Read(...)·Edit(...). --deny-bash 면 경로마다 cat·head·tail·less·grep 의 Bash(...) 와
   Bash(printenv *)·Bash(env)(인자 없는 env 만 — env VAR=값 명령 은 막지 않는다)도 더한다. 기존 항목과 순서는 그대로 두고 없는 것만 뒤에 붙인다.
 사용: merge-settings.py <프로젝트 루트> [--deny "패턴 패턴 ..."] [--deny-bash] [--dry-run]
@@ -15,7 +16,9 @@ HOOKS = [
     ("Stop", 'bash "$CLAUDE_PROJECT_DIR/.claude/hooks/enforce-report.sh"', "enforce-report.sh"),
     ("Stop", 'bash "$CLAUDE_PROJECT_DIR/.claude/hooks/orchestrator-inbox.sh" Stop', "orchestrator-inbox.sh"),
     ("UserPromptSubmit", 'bash "$CLAUDE_PROJECT_DIR/.claude/hooks/orchestrator-inbox.sh" UserPromptSubmit', "orchestrator-inbox.sh"),
+    ("PreToolUse", 'python3 "$CLAUDE_PROJECT_DIR/.claude/hooks/secret-guard.py"', "secret-guard.py"),
 ]
+MATCHER = {"Stop": "*", "PreToolUse": "Bash"}   # 없는 이벤트는 matcher 없이 등록
 
 
 BASH_READERS = ("cat", "head", "tail", "less", "grep")
@@ -77,10 +80,11 @@ def main():
         present = any(marker in h.get("command", "") and (marker != "orchestrator-inbox.sh" or h.get("command", "").rstrip().endswith(last))
                       for g in groups for h in g.get("hooks", []))
         if not present:
-            target = next((g for g in groups if g.get("matcher", "*") == "*" and event == "Stop"), None) if event == "Stop" else next((g for g in groups if "matcher" not in g), None)
+            m = MATCHER.get(event)
+            target = next((g for g in groups if g.get("matcher", "*") == m), None) if m else next((g for g in groups if "matcher" not in g), None)
             entry = {"type": "command", "command": command}
             if target is None:
-                groups.append(({"matcher": "*", "hooks": [entry]} if event == "Stop" else {"hooks": [entry]}))
+                groups.append({"matcher": m, "hooks": [entry]} if m else {"hooks": [entry]})
             else:
                 target.setdefault("hooks", []).append(entry)
             changes.append(f"훅 등록: {event} ← {marker}")

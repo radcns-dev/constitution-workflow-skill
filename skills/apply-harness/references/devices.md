@@ -11,7 +11,8 @@
 | 3 | 세션 어댑터 | `.harness/lib/session*.sh` | 터미널 도구 의존을 한 곳에 모음(공통부 + cmux · tmux · herdr · files 백엔드). 붙여넣기 → 안착 관측 → 제출 → 비워짐 확인 | 6, 11 |
 | 4 | 보고 강제 훅 | `.claude/hooks/enforce-report.sh` | 턴 종료 때 보고 호출이 없으면 재요청, 2차에 대신 전송. 오케스트레이터·식별 불가는 통과 | 7, 8 |
 | 5 | 수신 주입 훅 | `.claude/hooks/orchestrator-inbox.sh` | 오케스트레이터에서만: 안 읽은 보고를 입력 때 주입, 턴 종료 때 1회 차단, 커서 관리 | 11 |
-| 6 | 훅 등록 설정 | `.claude/settings.json` | 위 훅 3줄 등록 + 비밀 경로 deny: 경로마다 Read·Edit, `DENY_BASH=1` 이면 cat·head·tail·less·grep 의 Bash deny 와 printenv·env (병합, 기존 설정·순서 보존, 바꾸기 전 백업) | 8, 11, 38 |
+| 5-1 | 비밀 경로 명령 가드 훅 | `.claude/hooks/secret-guard.py` | PreToolUse(Bash): 명령 안의 경로 조각을 `DENY_PATHS` 와 맞춰 보고, 맞으면 실행 전에 막는다(명령 이름 무관 — sed·awk·python·source·cp 도). `DENY_BASH=1` 이고 `DENY_PATHS` 가 있을 때만 동작. `.env.example` 은 막지 않음 | 38 |
+| 6 | 훅 등록 설정 | `.claude/settings.json` | 위 훅 4줄 등록 + 비밀 경로 deny: 경로마다 Read·Edit, `DENY_BASH=1` 이면 cat·head·tail·less·grep 의 Bash deny 와 printenv·env (병합, 기존 설정·순서 보존, 바꾸기 전 백업) | 8, 11, 38 |
 | 7 | 에이전트 설정 | `.harness/agents.config` | 별칭 = 세션 이름 = 정의 = 모델 = 강도 = 모드. 주석 처리로 대상 제외 | 30 |
 | 8 | 서비스 설정 | `.harness/services.config` | 이름·종류·경로·포트·시작 명령·헬스 URL | 30, 33 |
 | 9 | 복원 스크립트 | `.harness/restore.sh` | 설정을 읽어 세션·서비스를 멱등 기동, 선검증(`--preflight`), 모델·강도 주입 | 30~32 |

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # session-herdr.sh — 백엔드: herdr(https://herdr.dev, 저장소 herdrdev/herdr). 세션 = herdr 패널(라벨로 식별), 작업 공간 = herdr 워크스페이스.
 # 명령은 공식 저장소 v0.9.5 의 소스·스킬 문서(skills/herdr/SKILL.md, src/cli/*.rs 사용법, src/api/schema)에서 확인한 것만 썼다.
-# ⚠️ 이 컴퓨터에는 herdr 가 없어 실제로 실행해 보지 못했다(구현했으나 미시험). 확인한 것과 못 한 것은 README 의 지원 목록 표.
+# macOS·herdr 0.9.5 의 별도 세션에서 세션 생성·찾기·입력창 판정·전달·watchdog 알림을 시험했다(0.6.1). 확인한 범위는 README 의 지원 목록 표.
 # herdr 는 자기 패널 안에서만 제어한다(HERDR_ENV=1): 바깥에서 포커스된 세션을 건드리지 않는다.
 # 응답은 JSON({"result":{...}}), 오류는 stderr JSON + 종료 1. JSON 해석은 python3.
 be_available() { command -v herdr >/dev/null 2>&1 && [ "${HERDR_ENV:-}" = 1 ] && [ -n "${HERDR_WORKSPACE_ID:-}" ]; }

@@ -14,7 +14,8 @@ be_workspace() {
   else printf '%s' "$TMUX_WS"; fi
 }
 be_my_tab() { [ -n "${TMUX_PANE:-}" ] && tmux display-message -p -t "$TMUX_PANE" '#W' 2>/dev/null || true; }
-be_find() { tmux list-windows -t "$1" -F '#{window_name}'$'\t''#{pane_id}' 2>/dev/null | awk -F'\t' -v t="$2" '$1==t {print $2}'; }
+# 구분자로 탭을 쓰지 않는다: tmux 3.6 은 -F 출력의 제어 문자(탭 포함)를 '_' 로 바꾼다. 패널 ID(%N)를 앞에 두고 첫 공백에서 자른다.
+be_find() { tmux list-windows -t "$1" -F '#{pane_id} #{window_name}' 2>/dev/null | awk -v t="$2" '{ id=$1; name=substr($0, length($1)+2); if (name==t) print id }'; }
 be_tabs() { tmux list-windows -t "$1" -F '#{window_name}' 2>/dev/null; }
 be_send_text() { tmux send-keys -t "$2" -l -- "$3"; }       # -l: 키 이름이 아니라 글자 그대로
 be_send_key() { case "$3" in enter) tmux send-keys -t "$2" Enter ;; esc) tmux send-keys -t "$2" Escape ;; ctrl+c) tmux send-keys -t "$2" C-c ;; esac; }

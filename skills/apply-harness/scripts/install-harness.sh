@@ -60,6 +60,7 @@ for f in "$ASSETS"/harness/agents/templates/*.md.tmpl; do [ -f "$f" ] && put "$f
 for f in harness.config agents.config services.config; do put "$ASSETS/harness/$f.example" "$H/$f.example"; done
 put "$ASSETS/hooks/enforce-report.sh" "$TARGET/.claude/hooks/enforce-report.sh" 1
 put "$ASSETS/hooks/orchestrator-inbox.sh" "$TARGET/.claude/hooks/orchestrator-inbox.sh" 1
+put "$ASSETS/hooks/secret-guard.py" "$TARGET/.claude/hooks/secret-guard.py" 1
 put "$CW/references/harness-rules.md" "$H/RULES.md"      # 규칙 사본(정본은 플러그인 — 갱신은 --update)
 # 프로젝트 소유 파일
 for f in harness.config agents.config services.config; do own "$ASSETS/harness/$f.example" "$H/$f"; done

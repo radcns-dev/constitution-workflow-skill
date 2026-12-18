@@ -33,5 +33,5 @@ cmux · tmux · herdr 를 지원한다. `harness.config` 의 `BACKEND` 가 우�
 ## 스크립트 요약
 
 - `scripts/install-harness.sh [--target] [--dry-run] [--update] [--no-agent-defs] [--no-check]` — 설치. 프로젝트 소유 파일(설정 3개, progress.md, 에이전트 정의, tools/check-all.py)은 없을 때만 만든다.
-- `scripts/merge-settings.py` — `.claude/settings.json` 에 훅 3줄과 비밀 경로 deny(경로마다 Read·Edit, `DENY_BASH=1` 이면 Bash 읽기 명령·printenv·env 도)를 병합(기존 설정·순서 보존, 바꾸기 전 백업, 멱등).
+- `scripts/merge-settings.py` — `.claude/settings.json` 에 훅 4줄(보고 강제·수신 주입 2·비밀 경로 명령 가드)과 비밀 경로 deny(경로마다 Read·Edit, `DENY_BASH=1` 이면 Bash 읽기 명령·printenv·env 도)를 병합(기존 설정·순서 보존, 바꾸기 전 백업, 멱등).
 - `assets/` — 프로젝트로 복사되는 원본(`harness/`, `hooks/`). `harness/watchdog.sh`(조용한 정지 감시), `harness/wait-report.sh`(보고 대기), `harness/agents/templates/`(공통 역할 템플릿)도 여기 있다.

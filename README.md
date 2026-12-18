@@ -66,8 +66,9 @@ push 안 한 변경을 써 보려면 받은 폴더를 목록으로 추가한다.
 │   ├── RULES.md               규칙 43개 사본(정본은 플러그인)
 │   ├── tasks/ reports/ logs/  긴 지시 파일, 보고 로그(inbox.log), 서비스 로그
 │   └── progress.md            진행판 틀
-├── .claude/hooks/             enforce-report.sh(턴 종료 시 보고 강제), orchestrator-inbox.sh(안 읽은 보고 주입)
-├── .claude/settings.json      훅 3줄과 비밀 경로 deny(Read·Edit, 선택으로 Bash)를 병합(기존 설정 보존, 바꾸기 전 백업)
+├── .claude/hooks/             enforce-report.sh(턴 종료 시 보고 강제), orchestrator-inbox.sh(안 읽은 보고 주입),
+│                              secret-guard.py(Bash 명령이 비밀 경로를 건드리면 실행 전에 막음)
+├── .claude/settings.json      훅 4줄과 비밀 경로 deny(Read·Edit, 선택으로 Bash)를 병합(기존 설정 보존, 바꾸기 전 백업)
 ├── .claude/agents/*.md        agents.config 의 정의 파일(없는 것만 템플릿에서 — 공통 역할은 역할 템플릿으로)
 └── tools/check-all.py         통합 검사 러너 골격(없을 때만)
 ```
@@ -111,10 +112,12 @@ push 안 한 변경을 써 보려면 받은 폴더를 목록으로 추가한다.
 | 도구 | 시험한 버전 | 설치 |
 |---|---|---|
 | cmux | 아래 "시험함" 순서는 cmux 로 돌리지 않았다(모의 cmux 로 분배·보고·가드까지만 확인). 대신 두 팀이 실제 프로젝트에서 이 하네스를 cmux 로 운영 중이다 | cmux 앱(macOS) |
-| tmux | 3.8 (macOS, Homebrew) | `brew install tmux` / `apt install tmux` |
+| tmux | 3.8, 3.6a (macOS, Homebrew) | `brew install tmux` / `apt install tmux` |
 | herdr | 0.9.5 (macOS, Homebrew) | `brew install herdr` · `curl -fsSL https://herdr.dev/install.sh \| sh` · Windows `powershell -ExecutionPolicy Bypass -c "irm https://herdr.dev/install.ps1 \| iex"` ([Windows 문서](https://herdr.dev/docs/windows-beta/)) |
 
 **"시험함"의 범위.** macOS 에서 tmux 3.8 / herdr 0.9.5 로 별도 세션을 만들어 `restore.sh --preflight` → 세션 생성 → `dispatch.sh` 분배 → 워커 `report.sh` 보고 → 오케스트레이터 입력창 전달·`inbox.log` 기록 → 수신 주입 훅 → 보고 강제 훅(1차 block, 2차 자동 보고, 오케스트레이터 통과) → 발신자 가드·작업 공간 격리 거부 → 긴 지시 파일 전달 → 멱등 재설치를 확인했다. 단 워커 쪽은 실제 Claude Code 가 아니라 `❯` 입력줄을 그리는 가짜 TUI 로 시험했다. 실제 Claude Code TUI 와의 조합, herdr 가 인식한 에이전트 상태(`agent_status`)를 쓰는 경로, herdr 의 `agent prompt` 같은 에이전트 전용 명령은 시험하지 못했다.
+
+**0.6.1 에서 더 시험한 것.** tmux 3.6a 와 herdr 0.9.5 의 별도 세션에서 `watchdog.sh` 를 돌렸다: 보고 없음 알림이 로그에 남고 쉬는 오케스트레이터 입력창으로 전달됨, 입력창에 글이 있거나 작업 중이거나 오케스트레이터가 없으면 로그에만 남김, 살아 있는 워커가 없으면 알리지 않음, 간격 두 배 늘리기와 알림 상한, 한 개만 실행(락). 이때 tmux 3.6a 가 `-F` 출력의 탭을 `_` 로 바꿔 tmux 백엔드가 세션을 하나도 못 찾는 문제를 찾아 고쳤다. cmux 는 cmux 안에서 띄운 프로세스만 접속할 수 있어 바깥에서 자동 시험하지 못했다.
 
 **herdr 백엔드가 쓰는 명령**(공식 저장소 v0.9.5 의 소스·`skills/herdr/SKILL.md` 에서 확인한 것만): `herdr pane list|get|send-text|send-keys|read|run|rename|close`, `herdr tab create`. 세션 이름은 패널 라벨이고, 제어는 herdr 패널 안(`HERDR_ENV=1`)에서만 한다. 인식된 에이전트 상태(`working`·`blocked`·`idle`·`done`)가 있으면 작업 중 판정에 쓰고, `unknown` 이면 화면 모양으로 판정한다. 확인하지 못해 구현하지 않은 것: `herdr agent prompt`·`agent wait` 로 전달·대기를 대신하는 경로(우리 제출 확인과 겹치지만 실제 에이전트 세션이 필요해 시험할 수 없었다).
 

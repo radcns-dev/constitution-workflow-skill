@@ -41,6 +41,8 @@ DENY_PATHS="**/.env **/.env.local **/.env.dev **/.env.development **/.env.stg **
 DENY_BASH="1"                      # (17) 1 이면 위 경로마다 cat·head·tail·less·grep 의 Bash deny 와 printenv·env(인자 없는 것) deny 도 넣는다.
                                    #   0 이면 Read·Edit deny 만. 이 키가 없는 예전 설정은 0 으로 본다(0.5.0 동작 유지).
                                    #   Bash 규칙은 문자열 비교라 완전하지 않다(sh -c, 경로 우회 등) — 실수 방지용이다.
+                                   #   1 이면 secret-guard.py 훅도 켜진다: 명령 이름과 상관없이(sed·awk·python·source·cp 등)
+                                   #   명령 안의 경로가 위 목록에 맞으면 실행 전에 막는다. 변수 조립·인코딩·디렉터리 통째 검색은 못 잡는다.
 
 # ── 11·12. 사용자 전담 영역과 배포 예외(규칙 21) ─────────────
 USER_ONLY_AREAS="서버 배포, 운영 설정"   # 에이전트가 착수하지 않을 것
