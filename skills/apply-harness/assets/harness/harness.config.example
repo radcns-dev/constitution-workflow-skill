@@ -27,8 +27,20 @@ SUBMIT_RETRIES=6                   # 제출(Enter) 재시도 횟수
 # ── 9. 로그 회전 ────────────────────────────────────────────
 LOG_ROTATE_MB=20                   # 보고 로그 상한
 
-# ── 10. 비밀 경로 deny 목록(공백 구분 읽기 금지 패턴, settings.json 의 permissions.deny 로 들어간다) ──
-DENY_PATHS=".env .env.* **/*.pem **/id_rsa*"
+# ── 10. 비밀 경로 deny 목록(공백 구분, settings.json 의 permissions.deny 로 들어간다) ──
+# 패턴마다 Read(...)·Edit(...) deny 가 생긴다. 쓰는 법은 Claude Code 권한 규칙(gitignore 문법)과 같다:
+#   이름만(.env)  = 지금 폴더의 그 파일(Read(./.env))  ·  **/이름 = 어느 깊이든  ·  ~/경로 = 홈 아래
+# .env.example 은 읽혀야 한다. Claude Code 권한은 deny 가 allow 보다 앞서고 allow 로 deny 에 예외를 낼 수 없어서,
+#   .env.* 를 통째로 막지 않고 흔한 변형을 하나씩 적었다. 다른 이름(.env.qa 등)을 쓰면 여기에 더한다.
+# 이미 설치된 프로젝트의 settings.json 에 예전 기본값 Read(./.env.*) 가 있으면 .env.example 도 막혀 있다(병합은 지우지 않는다).
+DENY_PATHS="**/.env **/.env.local **/.env.dev **/.env.development **/.env.stg **/.env.staging **/.env.prd **/.env.prod **/.env.production \
+**/.env.test **/.env.*.local **/.env.bak* **/.env.backup* \
+**/*.pem **/*.key **/*.p12 **/*.pfx **/*.jks **/*.keystore **/id_rsa* **/id_ed25519* **/*.mobileprovision \
+**/google-services.json **/GoogleService-Info.plist **/secrets/** **/credentials **/credentials.json **/*.secret \
+~/.ssh/** ~/.aws/** ~/.netrc ~/.npmrc ~/.docker/config.json ~/.config/gh/**"
+DENY_BASH="1"                      # (17) 1 이면 위 경로마다 cat·head·tail·less·grep 의 Bash deny 와 printenv·env(인자 없는 것) deny 도 넣는다.
+                                   #   0 이면 Read·Edit deny 만. 이 키가 없는 예전 설정은 0 으로 본다(0.5.0 동작 유지).
+                                   #   Bash 규칙은 문자열 비교라 완전하지 않다(sh -c, 경로 우회 등) — 실수 방지용이다.
 
 # ── 11·12. 사용자 전담 영역과 배포 예외(규칙 21) ─────────────
 USER_ONLY_AREAS="서버 배포, 운영 설정"   # 에이전트가 착수하지 않을 것
@@ -49,3 +61,9 @@ CHECK_BASELINE=""                  # 기존 위반을 동결한 기준선 파일
 DOC_STATE="docs/task/active-task.md"
 DOC_LOG="docs/log.md"
 DOC_LESSONS="docs/_lessons"
+
+# ── 18. 조용한 정지 감시(규칙 43, .harness/watchdog.sh) ───────
+# 오케스트레이터가 필요할 때 백그라운드로 띄운다. 워커가 살아 있는데 보고가 없으면 오케스트레이터에게만 알린다.
+WATCHDOG_IDLE_SEC=900              # 이 시간 동안 보고가 없으면 알림
+WATCHDOG_CHECK_SEC=120             # 확인 간격
+WATCHDOG_MAX_PINGS=40              # 알림 상한(넘으면 감시를 끝낸다). 연속 알림 간격은 두 배씩 늘린다(최대 8배)

@@ -1,6 +1,6 @@
 ---
 name: constitution-workflow
-description: 헌법(constitution) 기반 문서 체계·PDCA 워크플로·멀티 에이전트(orchestrator) 오케스트레이션 작업 방식을 설계하고 문서 틀을 세운다(설계 시작 — 분배·보고 스크립트나 훅은 설치하지 않는다. 그건 apply-harness). 새 프로젝트를 이 방식으로 부트스트랩할 때, 기존 프로젝트를 이 방식으로 온보딩할 때, 또는 기능 하나를 "구현→리뷰 루프→QA→문서" 순서로 진행할 때 사용. 트리거: 헌법, constitution, PDCA, 멀티에이전트, multi-agent, orchestrator, 오케스트레이터, 프로젝트 부트스트랩, bootstrap project, 디렉토리 구조, directory structure, business-rules, active-task
+description: 헌법(constitution) 기반 문서 체계·PDCA 워크플로·멀티 에이전트(orchestrator) 오케스트레이션 작업 방식을 설계하고 문서 틀을 세운다(설계 시작 — 분배·보고 스크립트나 훅은 설치하지 않는다. 그건 apply-harness). 새 프로젝트를 이 방식으로 부트스트랩할 때, 기존 프로젝트를 이 방식으로 온보딩할 때, 또는 기능 하나를 "구현→simplify→리뷰 루프→QA→문서" 순서로 진행할 때 사용. 트리거: 헌법, constitution, PDCA, 멀티에이전트, multi-agent, orchestrator, 오케스트레이터, 프로젝트 부트스트랩, bootstrap project, 디렉토리 구조, directory structure, business-rules, active-task
 ---
 
 # Constitution Workflow
@@ -31,7 +31,7 @@ Python+Vue, Flutter 등 어떤 스택이든 문서·프로세스 layer 는 동�
 
 ## 하네스 규칙 (항상 적용)
 
-멀티 에이전트로 일하는 프로젝트라면 설계 단계부터 `references/harness-rules.md` 의 원칙 10줄과 규칙 39개를 따른다. 장치(스크립트·훅)를 깔았든 안 깔았든 규칙은 같다. 장치를 까는 일은 이 스킬의 범위가 아니다 — 사용자가 하네스 반영을 요청할 때 `apply-harness` 스킬이 한다.
+멀티 에이전트로 일하는 프로젝트라면 설계 단계부터 `references/harness-rules.md` 의 원칙 10줄과 규칙 43개를 따른다(1~39 는 0.5.0 번호 그대로, 40~43 추가). 장치(스크립트·훅)를 깔았든 안 깔았든 규칙은 같다. 장치를 까는 일은 이 스킬의 범위가 아니다 — 사용자가 하네스 반영을 요청할 때 `apply-harness` 스킬이 한다.
 
 ## 언제 쓰나
 
@@ -40,7 +40,7 @@ Python+Vue, Flutter 등 어떤 스택이든 문서·프로세스 layer 는 동�
    → `scripts/scaffold.sh` 로 멱등 생성(기본은 최소 구성, `--full`·`--with-agents` 선택 — `references/directory-layout.md`).
 2. **기존 프로젝트 온보딩** — 이미 코드가 있는 저장소에 이 문서 체계를 도입할 때.
    → `references/constitution-tree.md` 로 기존 규칙 문서를 T1/T2/T3 로 분류해 이관.
-3. **기능 하나를 루프로 진행** — "구현 → 리뷰 루프(최대 R5) → 통합 QA 1회 → 문서 →
+3. **기능 하나를 루프로 진행** — "구현 → simplify(이번 변경분만) → 리뷰 루프(최대 R5) → 통합 QA 1회 → 문서 →
    (사용자 명시 시) 커밋"의 표준 사이클을 그대로 따를 때.
 
 ## 핵심 원칙 (5~6개)
@@ -57,7 +57,8 @@ Python+Vue, Flutter 등 어떤 스택이든 문서·프로세스 layer 는 동�
 5. **커밋·배포는 사용자의 명시적 명령이 있을 때만** — 빌드 성공·리뷰 통과는 커밋 사유가
    아니다. "커밋 대기" 상태로 보고하고 대기한다.
 6. **교훈은 승격 경로를 탄다** — 한 번의 실수(lesson) → 일반화되면 재사용 패턴(pattern) →
-   기계로 강제할 수 있으면 검사 도구(`tools/check-*.py`) 게이트. 사람 기억에 의존하는 규칙은
+   기계로 강제할 수 있으면 검사 도구(`tools/check-*.py`) 게이트. 반복되는 손 절차는 스킬 후보로
+   적고 승격은 사용자가 정한다(`references/skill-candidates.md`). 사람 기억에 의존하는 규칙은
    결국 깨진다.
 
 ## 표준 루프
@@ -65,13 +66,15 @@ Python+Vue, Flutter 등 어떤 스택이든 문서·프로세스 layer 는 동�
 ```
 DB(스키마) → API → FE 구현
     ↓
+simplify 1회(이번에 바뀐 코드에만 — 리뷰 루프 중에는 다시 돌리지 않음, 하네스 규칙 40)
+    ↓
 리뷰 루프(최대 R5, P0/P1 없을 때까지 반복) — APPROVED 되면 "커밋 대기"로 멈춤
     ↓
 통합 QA 1회(리뷰 통과 후에만 — 중간 QA 반복 금지)
     ↓
 문서 갱신(active-task.md 최신 블록 + docs/log.md 이력 + 필요 시 lesson)
     ↓
-사용자 명시 지시가 있을 때만 커밋
+커밋 후보 목록(하네스 규칙 41) → 사용자 명시 지시가 있을 때만 커밋(규칙 42)
 ```
 
 ## 설계가 끝났을 때
@@ -98,7 +101,7 @@ DB(스키마) → API → FE 구현
 
 - **`references/constitution-tree.md`** — 헌법 문서 계층(T1/T2/T3), 값 출처(⑴⑵⑶) 표기,
   "✅ 결정됨"/"⚠️ 정정" 스탬프 규칙, 정본 1곳 원칙, 승격 경로.
-- **`references/harness-rules.md`** — 하네스 규칙(항상 적용): 원칙 10줄 + 규칙 39개(통신·분배, 보고, 리뷰, QA, 커밋·배포, 문서·기록, 기억·정의, 점검·복구, 검사 도구, 권한·안전). 다른 참고 문서가 이 번호를 인용한다.
+- **`references/harness-rules.md`** — 하네스 규칙(항상 적용): 원칙 10줄 + 규칙 43개(통신·분배, 보고, 리뷰, QA, 커밋·배포, 문서·기록, 기억·정의, 점검·복구, 검사 도구, 권한·안전). 다른 참고 문서가 이 번호를 인용한다. 1~39 는 번호를 바꾸지 않고 새 규칙은 40 부터 붙인다.
 - **`references/orchestration.md`** — 운영 모드 A/B, 오케스트레이터·워커 역할 분리, dispatch/report 규칙,
   역할 분담(DB/API/FE/QA/문서/리뷰/디자인/인프라), 실전에서 반복된 함정들.
 - **`references/review-qa.md`** — P0~P3 판정, 리뷰 루프(최대 R5), QA 운영 규칙, 자리 비움
@@ -106,11 +109,14 @@ DB(스키마) → API → FE 구현
 - **`references/iron-rules.md`** — 절대 규칙 전문(위 "철칙"의 근거·예외·자주 하는 실수 표).
 - **`references/wiki-lessons.md`** — 문서 저장소를 위키로 운영하는 3계층 구조, lesson 작성
   형식, 색인·이력 관리.
+- **`references/skill-candidates.md`** — 반복 손 절차를 스킬 후보로 적는 법(`docs/skills-suggest/`), 승격은 사용자 결정.
 - **`references/directory-layout.md`** — 표준 디렉토리 트리와 각 위치의 용도, `scaffold.sh`
   가 생성하는 것과 생성하지 않는 것의 경계.
 - **`templates/project-constitution.md`** — 프로젝트 설정(`.claude/constitution.md`) 골격. §0 참고.
 - **`templates/`** — 빈 골격 문서(값 없이 구조만): `CLAUDE.md`, `business-rules.md`,
-  lesson, dispatch 메시지, report 메시지, `active-task.md`, `WIKI_SCHEMA.md`.
+  lesson, dispatch 메시지, report 메시지, `active-task.md`, `WIKI_SCHEMA.md`, 커밋 후보 목록(`commit-candidates-template.md`, 규칙 41·42).
+- **`templates/platform/`** — 스택별 규칙 골격(android-kotlin, ios-swift, react-frontend, springboot-rest-api,
+  secure-coding, build-number). 절 제목과 "무엇을 정하나" 한 줄씩만 있고 결정은 없다. `_stack/{stack}/` 을 채울 때 쓴다.
 - **`scripts/scaffold.sh`** — 신규 프로젝트 루트에서 실행하는 멱등 생성기. 기본은 최소 구성(빈 템플릿
   안 만듦), `--full` 로 헌법 골격까지, `--with-agents` 로 `.claude/agents/` 골격, `--stack <이름>` 으로
   스택 팩(자유 이름), `--dry-run` 미리보기. 상세는 `references/directory-layout.md`.

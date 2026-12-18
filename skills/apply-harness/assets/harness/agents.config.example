@@ -12,3 +12,13 @@
 orchestrator|orchestrator-agent|orchestrator-agent||high|claude|
 # worker|worker-agent|worker-agent|sonnet|medium|claude|
 # review|review-agent|-|||tab-only|
+
+# ── 공통 역할(필요할 때만 주석을 푼다) ───────────────────────
+# 정의파일 이름에서 '-agent' 를 뗀 이름(또는 별칭)과 같은 템플릿이 .harness/agents/templates/<이름>.md.tmpl 에 있으면
+# install-harness.sh 가 .claude/agents/<정의파일>.md 를 그 템플릿으로 만든다(이미 있으면 건드리지 않는다).
+# 동시에 도는 Claude 워커는 계정 사용량에 맞춰 적게(예: 2) 둔다. tab-only 외부 CLI 세션은 이 수에 넣지 않는다.
+# 리뷰를 Claude 로 할 때는 위 review 줄의 3열을 review-agent, 6열을 claude 로 바꿔 주석을 푼다(템플릿 review.md.tmpl).
+# qa|qa-agent|qa-agent|||claude|
+# security|security-agent|security-agent|||claude|
+# release|release-prep-agent|release-prep-agent|||claude|
+# doc|doc-agent|doc-agent|||claude|

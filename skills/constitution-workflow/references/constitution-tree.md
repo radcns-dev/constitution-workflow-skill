@@ -34,6 +34,10 @@ docs/constants/
 └── {디자인 가이드}.md    ← 화면/UI 절대 규칙(있다면)
 ```
 
+`_stack/{stack}/` 을 처음 채울 때는 `../templates/platform/` 의 골격(android-kotlin, ios-swift, react-frontend,
+springboot-rest-api, secure-coding, build-number)을 복사해 시작할 수 있다. 골격에는 절 제목과 "여기서 무엇을
+정하나" 한 줄씩만 있고 결정은 없다. 결정은 프로젝트가 채운다.
+
 **정본 1곳 원칙**: 같은 규칙을 두 파일에 각자의 말로 적지 않는다. 세부 규칙은 한 파일에만
 쓰고, 그 규칙이 필요한 다른 문서는 **링크만** 한다. CLAUDE.md(루트, 에이전트 안내서)에
 수치나 진행 상태를 박아두지 않는다 — 정본은 항상 (1) 실제 실행 결과(도구 배너, 헬스체크
@@ -92,9 +96,12 @@ docs/constants/
    실행마다 glob) — "새 도구 추가 시 러너에 등록해야 한다"는 규칙은 사람이 반드시
    잊는다는 것이 실측으로 확인됐다.
 
+기계로 판정할 수 없는 **반복 손 절차**는 검사 도구 대신 스킬 후보로 간다. 워커가 `docs/skills-suggest/<날짜>-<이름>.md`
+에 적고, 오케스트레이터가 모아 보고, 스킬로 올릴지는 사용자가 정한다(`skill-candidates.md`).
+
 사람이 매번 기억해서 지키는 규칙은 결국 깨진다 — 3단계까지 갈 수 있는 규칙은 최대한
 게이트까지 밀어붙이고, 그럴 수 없는 규칙은 최소한 lesson 으로 남겨 다음 세션이 같은
 실수를 반복하지 않게 한다.
 
 ## 관련
-- `../SKILL.md` · `orchestration.md` · `wiki-lessons.md` · `../templates/business-rules.md`
+- `../SKILL.md` · `orchestration.md` · `wiki-lessons.md` · `skill-candidates.md` · `../templates/business-rules.md` · `../templates/platform/`

@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.6.0 — 2026-12-18
+
+여러 팀이 쓰는 공통 하네스로 키웠다. **규칙 1~39 의 번호와 뜻은 바꾸지 않았다**(프로젝트 문서가 번호로 인용한다). 새 규칙은 40~43 이고, 들어갈 절의 표 끝에 붙였다. **기본 동작도 그대로다** — 설치해도 새 워커가 뜨지 않고, `--dry-run`·`--update`·프로젝트 소유 파일 보존은 0.5.0 과 같다.
+
+- **규칙 40 — simplify.** 구현 → simplify(이번에 바뀐 코드에만, 리뷰 루프 중에는 다시 돌리지 않음) → 리뷰. 원칙 4 의 흐름 줄과 설계 스킬의 표준 루프도 맞췄다.
+- **규칙 41·42 — 커밋 후보와 커밋.** 저장소마다 `git status -uall` 목록, 비밀 패턴·1MB 넘는 파일·민감한 이름 검사, 애매한 것은 사용자 확인, 결과는 `.harness/reports/commit-candidates-<날짜>/`. 커밋은 명령으로만, 목록의 파일만 이름으로 `git add`(`-A` 금지), AI 서명·Co-Authored-By 없음, 커밋 뒤 `git show` 로 다시 보기, 푸시는 따로 명령. 틀: `templates/commit-candidates-template.md`.
+- **규칙 43 — 조용한 정지 감시.** 새 장치 `.harness/watchdog.sh`: 워커가 살아 있는데 `WATCHDOG_IDLE_SEC` 동안 보고가 없으면 오케스트레이터에게만 알린다(보고 로그에 발신 `watchdog` 한 줄 + 오케스트레이터가 쉬는 중이면 전달). 워커에게는 보내지 않는다. 알림 상한(`WATCHDOG_MAX_PINGS`)과 간격 늘리기(두 배씩, 최대 8배). 세션 어댑터 함수만 쓴다. 사용자나 오케스트레이터가 띄울 때만 돈다.
+- **보고 대기 `.harness/wait-report.sh`.** 보고 로그가 기준 줄 수를 넘을 때까지 기다린다(기본 60분, 로그 회전 처리).
+- **공통 역할 템플릿.** `.harness/agents/templates/` 에 review·qa·security·release-prep·doc(장치 파일, `--update` 로 갱신). `agents.config.example` 에 주석 줄로만 넣었다(review 는 예전처럼 tab-only 예시 한 줄, Claude 로 쓸 때 바꾸는 법은 주석으로). 주석을 풀고 설치를 다시 돌리면 정의가 그 템플릿으로 생긴다. 이미 있는 `.claude/agents/*.md` 는 여전히 건드리지 않는다. `roster.md` 에 "새 도메인 워커 추가"와 동시 Claude 워커 수(예: 2) 안내를 더했다.
+- **비밀 경로 deny 확장.**
+  - `harness.config.example` 의 `DENY_PATHS` 기본값을 일반 목록으로 넓혔다(.env 변형, 키·인증서, 앱 서비스 설정, secrets·credentials, 홈 자격증명). Claude Code 권한은 allow 로 deny 에 예외를 낼 수 없어서 `.env.example` 이 읽히도록 `.env.*` 대신 변형을 하나씩 적었다.
+  - `merge-settings.py`: 경로마다 `Read`·`Edit` deny 를 넣는다. `DENY_BASH="1"` 이면 `cat`·`head`·`tail`·`less`·`grep` 의 Bash deny 와 `Bash(printenv *)`·`Bash(env)` 도 넣는다. 기존 항목과 순서는 그대로, 없는 것만 뒤에 붙이고, 바꾸기 전 백업, 멱등.
+  - 예전 설치에 미치는 영향: `harness.config` 는 프로젝트 소유라 바뀌지 않는다. 설치를 다시 돌리면 기존 `DENY_PATHS` 경로에 `Edit(...)` deny 가 더해진다. `DENY_BASH` 키가 없는 예전 설정은 0 으로 보아 Bash deny 는 넣지 않는다(넣으려면 키를 더한다). 예전 기본값 `Read(./.env.*)` 가 이미 settings.json 에 있으면 `.env.example` 도 계속 막혀 있다 — 병합은 지우지 않으므로 필요하면 손으로 지운다. 또 설치를 다시 돌리면 예전 `DENY_PATHS` 의 `.env.*` 로 `Edit(./.env.*)` 가 더해져 `.env.example` 은 고치지도 못하게 된다. 새 목록을 쓰려면 다시 돌리기 **전에** 프로젝트의 `harness.config` 에서 `DENY_PATHS` 를 새 예시(`harness.config.example`)의 목록으로 바꾸고, settings.json 의 `Read(./.env.*)` 를 손으로 지운다.
+- **스택별 규칙 골격** `templates/platform/`: android-kotlin, ios-swift, react-frontend, springboot-rest-api, secure-coding, build-number. 절 제목과 "무엇을 정하나" 한 줄씩만, 결정은 없다.
+- **스킬 후보 기록** `references/skill-candidates.md`: 반복 손 절차를 `docs/skills-suggest/<날짜>-<이름>.md` 에 적고, 오케스트레이터가 모아 보고, 승격은 사용자가 정한다. 원칙 7·규칙 26 의 승격 경로에 "스킬"을 이었다(규칙 26 은 번호·뜻 그대로, 한 문장 덧붙임).
+- **README 지원 표.** cmux 칸을 "두 팀이 실제 프로젝트에서 cmux 로 운영 중(자동 시험 순서는 cmux 로 돌리지 않음)"으로 고쳤다. "시험함"으로 바꾸지 않았다.
+- 장치 14종 → 17종, 설정 16항목 → 18항목(`devices.md`).
+
 ## 0.5.0 — 2026-12-07
 
 - **하네스를 넣었다.** 멀티 에이전트로 일하는 규칙과 그 규칙을 지키게 하는 장치.
