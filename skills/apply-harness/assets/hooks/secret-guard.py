@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""secret-guard.py — PreToolUse(Bash) 훅. 명령이 비밀 경로를 건드리면 실행 전에 막는다(규칙 17 보강, 0.6.1).
+"""secret-guard.py — PreToolUse(Bash) 훅. 명령이 비밀 경로를 건드리면 실행 전에 막는다(규칙 17 보강, 0.6.1 · 0.6.2 에서 실제 파일만 보도록 좁힘).
 
 왜: settings.json 의 Bash(...) deny 는 명령 글자를 맞춰 보는 방식이라 cat·grep 처럼 목록에 있는 명령만 막는다.
   sed·awk·python·source·cp 처럼 다른 명령으로 같은 파일을 읽으면 그대로 통과한다. 이 훅은 명령 이름과 상관없이
@@ -9,6 +9,9 @@
 막는 방법: 종료 코드 2 + 이유(stderr). Claude Code 는 그 도구 호출을 실행하지 않고 이유를 에이전트에게 보여 준다.
   권한 확인을 끈 모드(--dangerously-skip-permissions)에서도 훅은 돈다.
 읽혀도 되는 것: .env.example 같은 예시 파일은 DENY_PATHS 에 없으므로 막히지 않는다.
+실제로 있는 파일만 본다(0.6.2): 경로 조각이 가리키는 파일·폴더가 실제로 있을 때만 막는다. 기준 폴더는 작업 폴더·프로젝트 루트·
+  명령 안의 cd 대상이다. 그래서 코드 속 문자열이나 grep 패턴에 '.env' 글자만 있고 그 자리에 파일이 없으면 통과한다.
+  없는 파일을 새로 만드는 명령(cp x .env 등)도 통과한다. 이미 있는 비밀 파일을 덮어쓰거나 읽는 것은 막는다.
 한계(실수 방지용): 변수·문자열 조립(f=".e""nv"; cat $f), base64 로 감춘 경로, 디렉터리 통째 검색(grep -r 등)은 못 잡는다.
 """
 import fnmatch, glob, json, os, re, subprocess, sys
@@ -52,13 +55,30 @@ def tokens(cmd):
             yield os.path.expanduser(os.path.expandvars(t))
 
 
-def hits(tok, pats, cwd):
-    cands = {tok}
-    if any(c in tok for c in "*?["):                       # 글로브는 실제로 펼쳐서 본다
-        base = tok if os.path.isabs(tok) else os.path.join(cwd, tok)
-        cands |= set(glob.glob(base, include_hidden=True) if sys.version_info >= (3, 11) else glob.glob(base))
-    for c in cands:
-        full = c if os.path.isabs(c) else os.path.normpath(os.path.join(cwd, c))
+def cd_dirs(cmd, cwd):
+    """명령 안의 cd 대상 폴더(있는 것만). cd app && cat .env 같은 경우를 위해."""
+    out, words = [], [w.strip("'\"") for w in SPLIT.split(cmd) if w]
+    for a, b in zip(words, words[1:]):
+        if a == "cd" and not b.startswith("-"):
+            d = os.path.expanduser(os.path.expandvars(b))
+            d = d if os.path.isabs(d) else os.path.join(cwd, d)
+            if os.path.isdir(d):
+                out.append(os.path.normpath(d))
+    return out
+
+
+def hits(tok, pats, bases):
+    cands = set()
+    for b in bases:                                       # 실제로 있는 것만 후보로 둔다
+        full = tok if os.path.isabs(tok) else os.path.normpath(os.path.join(b, tok))
+        if any(c in tok for c in "*?["):                   # 글로브는 실제로 펼쳐서 본다
+            cands |= set(glob.glob(full, include_hidden=True) if sys.version_info >= (3, 11) else glob.glob(full))
+        elif os.path.lexists(full):
+            cands.add(full)
+        if os.path.isabs(tok):
+            break
+    for full in cands:
+        c = full
         name = os.path.basename(c.rstrip("/"))
         for raw, (npat, ppat) in pats:
             if npat is not None and (fnmatch.fnmatchcase(name, npat)):
@@ -82,8 +102,9 @@ def main():
         return 0
     pats = [(p, norm_pattern(p)) for p in paths.split()]
     cwd = data.get("cwd") or project
+    bases = list(dict.fromkeys([cwd, project] + cd_dirs(cmd, cwd)))
     for t in tokens(cmd):
-        h = hits(t, pats, cwd)
+        h = hits(t, pats, bases)
         if h:
             print(f"secret-guard: 비밀 경로로 보이는 '{h[0]}' 를 건드리는 명령이라 막았다(DENY_PATHS 의 {h[1]}). "
                   "값이 필요하면 사람에게 요청한다. .env.example 같은 예시 파일은 읽어도 된다.", file=sys.stderr)

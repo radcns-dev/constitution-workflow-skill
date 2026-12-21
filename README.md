@@ -63,7 +63,7 @@ push 안 한 변경을 써 보려면 받은 폴더를 목록으로 추가한다.
 │   ├── agents.config          에이전트 목록: 별칭|세션이름|정의|모델|강도|모드|추가인자
 │   ├── services.config        서비스 목록: 이름|종류|경로|포트|시작명령|헬스URL
 │   ├── agents/                공통 통신 블록 + 에이전트 정의 템플릿 + templates/(공통 역할: review·qa·security·release-prep·doc)
-│   ├── RULES.md               규칙 43개 사본(정본은 플러그인)
+│   ├── RULES.md               규칙 43개 사본(정본은 플러그인) + 끝에 프로젝트 규칙(갱신해도 보존)
 │   ├── tasks/ reports/ logs/  긴 지시 파일, 보고 로그(inbox.log), 서비스 로그
 │   └── progress.md            진행판 틀
 ├── .claude/hooks/             enforce-report.sh(턴 종료 시 보고 강제), orchestrator-inbox.sh(안 읽은 보고 주입),

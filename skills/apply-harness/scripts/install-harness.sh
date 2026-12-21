@@ -61,7 +61,10 @@ for f in harness.config agents.config services.config; do put "$ASSETS/harness/$
 put "$ASSETS/hooks/enforce-report.sh" "$TARGET/.claude/hooks/enforce-report.sh" 1
 put "$ASSETS/hooks/orchestrator-inbox.sh" "$TARGET/.claude/hooks/orchestrator-inbox.sh" 1
 put "$ASSETS/hooks/secret-guard.py" "$TARGET/.claude/hooks/secret-guard.py" 1
-put "$CW/references/harness-rules.md" "$H/RULES.md"      # 규칙 사본(정본은 플러그인 — 갱신은 --update)
+# 규칙 사본(정본은 플러그인 — 갱신은 --update). 맨 끝 '프로젝트 규칙' 표시 줄 아래는 프로젝트 것이라 갱신본에 그대로 옮긴다(0.6.2).
+RULES_TMP="$(mktemp)"; trap 'rm -f "$RULES_TMP"' EXIT
+RULES_KEPT="$(python3 "$HERE/merge-rules.py" "$CW/references/harness-rules.md" "$H/RULES.md" "$ASSETS/harness/rules-known-lines.txt" "$RULES_TMP")"
+put "$RULES_TMP" "$H/RULES.md"
 # 프로젝트 소유 파일
 for f in harness.config agents.config services.config; do own "$ASSETS/harness/$f.example" "$H/$f"; done
 own "$ASSETS/harness/progress.md.tmpl" "$H/progress.md"
@@ -81,6 +84,7 @@ if [ ${#DIFF[@]} -gt 0 ]; then
 fi
 report_list "프로젝트 소유 파일 — 새로 만듦(예시에서)" "${OWN_NEW[@]+"${OWN_NEW[@]}"}"
 [ ${#OWN_KEEP[@]} -gt 0 ] && echo "프로젝트 소유 파일 ${#OWN_KEEP[@]}개는 이미 있어 건드리지 않았다"
+[ "${RULES_KEPT:-0}" -gt 0 ] 2>/dev/null && echo "RULES.md 의 프로젝트 규칙 ${RULES_KEPT}줄은 '프로젝트 규칙' 표시 줄 아래에 그대로 둔다"
 echo
 
 # settings.json 병합(훅 등록 + 비밀 경로 deny)
